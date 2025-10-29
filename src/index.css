@@ -1,0 +1,147 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Roboto+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base layer for global styles and CSS variables */
+@layer base {
+  /* Define CSS variables for color palette and other properties */
+  :root {
+    --background: 0 0% 0%; /* Black */
+    --foreground: 0 0% 97%; /* Near white */
+    --card: 0 0% 10%; /* Dark gray for cards */
+    --card-foreground: 0 0% 97%; /* Near white for card text */
+    --popover: 0 0% 4%; /* Very dark gray for popovers */
+    --popover-foreground: 0 0% 97%; /* Near white for popover text */
+    --primary: 152 100% 50%; /* Vibrant green */
+    --primary-foreground: 0 0% 4%; /* Very dark gray for primary text */
+    --secondary: 0 0% 10%; /* Dark gray for secondary elements */
+    --secondary-foreground: 0 0% 97%; /* Near white for secondary text */
+    --muted: 0 0% 10%; /* Muted dark gray */
+    --muted-foreground: 0 0% 69%; /* Medium gray for muted text */
+    --accent: 152 100% 50%; /* Vibrant green for accent elements */
+    --accent-foreground: 0 0% 4%; /* Very dark gray for accent text */
+    --destructive: 0 84% 60%; /* Red for destructive actions */
+    --destructive-foreground: 0 0% 97%; /* Near white for destructive text */
+    --border: 0 0% 20%; /* Darker gray for borders */
+    --input: 0 0% 20%; /* Darker gray for input fields */
+    --ring: 152 100% 50%; /* Vibrant green for focus rings */
+    --radius: 0.5rem; /* Border radius */
+
+    /* Custom variables for gradients and shadows */
+    --gradient-start: 152 100% 38%; /* Slightly darker green for gradient start */
+    --gradient-end: 152 100% 50%; /* Vibrant green for gradient end */
+    --shadow-light: 152 100% 50%; /* Vibrant green for light shadow */
+    --shadow-medium: 0 0% 0%; /* Black for medium shadow */
+    --shadow-bold: 152 100% 50%; /* Vibrant green for bold shadow */
+  }
+
+  /* Apply border styling to all elements */
+  * {
+    @apply border-border;
+  }
+
+  /* Base body styles */
+  body {
+    @apply bg-background text-foreground font-sans; /* Apply background, text color, and font */
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; /* Fallback fonts */
+    -webkit-font-smoothing: antialiased; /* Optimize font rendering for WebKit browsers */
+    -moz-osx-font-smoothing: grayscale; /* Optimize font rendering for Mozilla browsers */
+    text-rendering: optimizeLegibility; /* Improve text rendering quality */
+  }
+}
+
+/* Utility layer for custom utility classes */
+@layer utilities {
+  /* Utility class for Roboto Mono font */
+  .text-mono {
+    font-family: 'Roboto Mono', monospace;
+  }
+
+  /* Utility class for text with a linear gradient background */
+  .text-gradient {
+    /* Define a linear gradient using foreground and accent colors */
+    background: linear-gradient(to right, hsl(var(--foreground)), hsl(var(--accent)));
+    -webkit-background-clip: text; /* Clip the background to the shape of the text */
+    -webkit-text-fill-color: transparent; /* Make the text transparent to show the background */
+    background-clip: text; /* Standard property for background clipping */
+  }
+
+  /* Animation utility for a floating effect */
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* Animation utility for a pulsating border effect */
+  .animate-pulse-border {
+    animation: pulse-border 2s infinite alternate;
+  }
+
+  /* Animation utility for a fade-in-up effect */
+  .animate-fade-in-up {
+    animation: fadeInUp 1.2s ease-out forwards;
+  }
+
+  /* Animation utility for a pulsating background opacity effect */
+  .animate-background-pulse {
+    animation: backgroundPulse 10s infinite alternate ease-in-out;
+  }
+}
+
+/* Keyframe definitions for custom animations */
+
+/* Keyframes for the floating animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px); /* Start and end at original position */
+  }
+  50% {
+    transform: translateY(-20px); /* Move up 20px in the middle of the animation */
+  }
+}
+
+/* Keyframes for the pulsating border animation */
+@keyframes pulse-border {
+  0% {
+    /* Initial box shadow with light green and accent green */
+    box-shadow: 0 0 40px hsl(var(--shadow-light) / 0.15), 0 0 80px hsl(var(--accent) / 0.3);
+  }
+  100% {
+    /* Expanded box shadow with increased intensity */
+    box-shadow: 0 0 60px hsl(var(--shadow-light) / 0.3), 0 0 100px hsl(var(--accent) / 0.5);
+  }
+}
+
+/* Keyframes for the fade-in-up animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0; /* Start completely transparent */
+    transform: translateY(30px); /* Start 30px below its final position */
+  }
+  to {
+    opacity: 1; /* End fully opaque */
+    transform: translateY(0); /* End at its original Y position */
+  }
+}
+
+/* Keyframes for the background pulse animation */
+@keyframes backgroundPulse {
+  0% {
+    opacity: 0.8; /* Start at 80% opacity */
+  }
+  100% {
+    opacity: 1; /* End at 100% opacity */
+  }
+}
+
+/* Keyframes for a blinking caret animation (typical for typing effects) */
+@keyframes blink-caret {
+  from, to {
+    opacity: 1; /* Fully visible at start and end */
+  }
+  50% {
+    opacity: 0; /* Fully transparent in the middle */
+  }
+}
