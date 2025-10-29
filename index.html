@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -5,29 +6,39 @@
     <link rel="icon" type="image/png" href="/anonymous-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>𝐃𝐞𝐚𝐧 𝐒𝐨𝐩𝐮𝐭𝐡𝐲 | White Hat Hacker</title>
-    <meta name="description" content="Dean Soputhy - White Hat Hacker & Security Researcher. Passionate about cybersecurity, ethical hacking, and developing innovative security solutions." />
-    <meta name="author" content="Dean Soputhy" />
-    <meta name="keywords" content="white hat hacker, security researcher, ethical hacking, cybersecurity, penetration testing, malware analysis" />
-
-    <meta property="og:title" content="Dean Soputhy | White Hat Hacker" />
-    <meta property="og:description" content="White Hat Hacker & Security Researcher. Making the digital world safer through ethical practices." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/anonymous-logo.png" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Dean Soputhy | White Hat Hacker" />
-    <meta name="twitter:description" content="White Hat Hacker & Security Researcher" />
-    <meta name="twitter:image" content="/anonymous-logo.png" />
+    <meta name="description" content="Dean Soputhy - White Hat Hacker & Security Researcher." />
 
     <style>
-      /* keep iframe visually hidden but still loadable */
-      #ytplayer {
-        width: 0;
-        height: 0;
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        pointer-events: none;
+      /* Minimal footprint for the audio player */
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+
+      /* Hide the audio element completely */
+      audio {
+        display: none;
+      }
+
+      /* Style for the "Enable Sound" button */
+      #enableAudio {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        backdrop-filter: blur(4px);
+        cursor: pointer;
+        display: none; /* Hidden by default, shown only if autoplay fails and explicitly unmuted by user */
+      }
+
+      #enableAudio:active {
+        transform: translateY(1px);
       }
     </style>
   </head>
@@ -35,29 +46,190 @@
   <body>
     <div id="root"></div>
 
-    <!-- Hidden Audio player for local MP3 (no controls, looped, autoplay) -->
-    <audio id="bgAudio" autoplay loop>
-      <source src="heker.mp3" type="audio/mpeg">
+    <!-- Audio element for background music -->
+    <!-- The 'loop' attribute ensures the audio repeats indefinitely. -->
+    <!-- Preload is set to 'auto' to hint the browser to load the entire file. -->
+    <audio id="bgAudio" loop preload="auto">
+      <source src="poor.mp3" type="audio/mpeg" />
+      <!-- Fallback text for browsers that do not support the audio element -->
+      Your browser does not support the audio element.
     </audio>
 
+    <!-- Small, unobtrusive button to enable sound if autoplay is blocked -->
+    <!-- 'aria-live="polite"' announces its presence to screen readers when it becomes visible -->
+    <button id="enableAudio" aria-live="polite">Enable Sound</button>
+
     <script>
-      const audio = document.getElementById('bgAudio');
+      (function () {
+        const audio = document.getElementById('bgAudio');
+        const enableButton = document.getElementById('enableAudio');
+        // Key for localStorage to remember user's sound preference
+        const USER_ENABLED_AUDIO_KEY = 'bgAudioEnabledByUser';
 
-      // Attempt to play immediately, fallback to user interaction if autoplay blocked
-      audio.play().catch(() => {
-        const playOnInteraction = () => {
-          audio.play();
-          window.removeEventListener('click', playOnInteraction);
-          window.removeEventListener('keydown', playOnInteraction);
-        };
-        window.addEventListener('click', playOnInteraction);
-        window.addEventListener('keydown', playOnInteraction);
-      });
+        // --- Helper Functions ---
 
-      // Ensure it always loops and cannot be paused
-      audio.addEventListener('pause', () => {
-        audio.play();
-      });
+        /**
+         * Shows the enable audio button.
+         */
+        function showEnableButton() {
+          enableButton.style.display = 'block';
+        }
+
+        /**
+         * Hides the enable audio button.
+         */
+        function hideEnableButton() {
+          enableButton.style.display = 'none';
+        }
+
+        /**
+         * Attempts to play the audio without muting it.
+         * Handles browser autoplay policies by falling back to muted play
+         * and showing an "Enable Sound" button if unmuted play fails.
+         */
+        function tryPlayUnmuted() {
+          // Ensure audio is not muted before attempting to play
+          audio.muted = false;
+          const playPromise = audio.play();
+
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                // Playback started successfully and is unmuted.
+                // Hide the button and remember this preference.
+                if (!audio.muted && !audio.paused) {
+                  hideEnableButton();
+                  localStorage.setItem(USER_ENABLED_AUDIO_KEY, 'true');
+                }
+              })
+              .catch((error) => {
+                // Autoplay of unmuted audio was blocked by the browser.
+                // Fallback: Start muted playback immediately and show the button.
+                console.warn('Autoplay of unmuted audio blocked:', error.message);
+                audio.muted = true;
+                audio.play().catch((mutedPlayError) => {
+                  // If even muted play fails (rare), it means no user gesture yet.
+                  console.error('Muted autoplay also failed:', mutedPlayError.message);
+                });
+                showEnableButton();
+              });
+          } else {
+            // Older browsers might not return a Promise from .play()
+            try {
+              audio.play();
+              hideEnableButton(); // Assume success for older browsers
+            } catch (e) {
+              // Playing failed, likely due to autoplay policies.
+              audio.muted = true;
+              try {
+                audio.play(); // Try muted play
+              } catch (e2) {
+                // Muted play also failed
+              }
+              showEnableButton();
+            }
+          }
+        }
+
+        /**
+         * This function is triggered by the first meaningful user gesture (click/keydown).
+         * It attempts to unmute and play the audio, as user gestures often bypass autoplay restrictions.
+         */
+        function onFirstUserGesture() {
+          if (!audio || !audio.paused) return; // Only act if audio exists and is paused
+
+          // Try to unmute and play
+          audio.muted = false;
+          const playPromise = audio.play();
+
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                // Successfully unmuted and playing.
+                hideEnableButton();
+                localStorage.setItem(USER_ENABLED_AUDIO_KEY, 'true');
+              })
+              .catch((error) => {
+                // Still blocked for some reason, or user manually paused.
+                console.warn('Attempt to unmute via user gesture blocked:', error.message);
+                audio.muted = true; // Keep muted if unmuting failed
+                showEnableButton(); // Keep button visible
+              });
+          } else {
+            // Older browser fallback for user gesture
+            try {
+              audio.play();
+              hideEnableButton();
+              localStorage.setItem(USER_ENABLED_AUDIO_KEY, 'true');
+            } catch (e) {
+              audio.muted = true;
+              showEnableButton();
+            }
+          }
+
+          // Remove event listeners after the first successful attempt
+          window.removeEventListener('click', onFirstUserGesture, { capture: true });
+          window.removeEventListener('keydown', onFirstUserGesture, { capture: true });
+        }
+
+        // --- Event Listeners and Initial Logic ---
+
+        // Listener for the "Enable Sound" button click
+        enableButton.addEventListener('click', () => {
+          // A direct user click on a button is a strong gesture, so this should reliably unmute.
+          audio.muted = false;
+          const playPromise = audio.play();
+
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                hideEnableButton();
+                localStorage.setItem(USER_ENABLED_AUDIO_KEY, 'true');
+              })
+              .catch((error) => {
+                console.error('Failed to play after button click:', error.message);
+                // Keep button visible if it failed even with a direct click (highly unlikely)
+                showEnableButton();
+              });
+          } else {
+            // Older browser: direct play
+            try {
+              audio.play();
+              hideEnableButton();
+              localStorage.setItem(USER_ENABLED_AUDIO_KEY, 'true');
+            } catch (e) {
+              console.error('Failed to play after button click (old browser):', e);
+              showEnableButton();
+            }
+          }
+        });
+
+        // Small accessibility improvement: allow keyboard activation for the enable button.
+        enableButton.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent default scroll behavior for spacebar
+            enableButton.click(); // Programmatically click the button
+          }
+        });
+
+        // Attempt to play audio on page load.
+        // Priority:
+        // 1. If user previously enabled audio, try to play unmuted immediately.
+        // 2. Otherwise, try unmuted play and let tryPlayUnmuted handle fallbacks (muted play + button).
+        if (localStorage.getItem(USER_ENABLED_AUDIO_KEY) === 'true') {
+          // User previously enabled audio, try to respect their preference
+          tryPlayUnmuted();
+        } else {
+          // First-time visit or user hasn't enabled yet, try unmuted play.
+          tryPlayUnmuted();
+
+          // Add passive event listeners for the first user gesture.
+          // These listeners will be removed after the first interaction.
+          // Using `capture: true` to ensure they fire early in the capture phase.
+          window.addEventListener('click', onFirstUserGesture, { once: true, capture: true });
+          window.addEventListener('keydown', onFirstUserGesture, { once: true, capture: true });
+        }
+      })();
     </script>
 
     <script type="module" src="/src/main.tsx"></script>
