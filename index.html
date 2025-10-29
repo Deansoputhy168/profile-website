@@ -18,10 +18,48 @@
     <meta name="twitter:title" content="Dean Soputhy | White Hat Hacker" />
     <meta name="twitter:description" content="White Hat Hacker & Security Researcher" />
     <meta name="twitter:image" content="/anonymous-logo.png" />
+
+    <style>
+      /* keep iframe visually hidden but still loadable */
+      #ytplayer {
+        width: 0;
+        height: 0;
+        position: absolute;
+        left: -9999px;
+        top: -9999px;
+        pointer-events: none;
+      }
+    </style>
   </head>
 
   <body>
     <div id="root"></div>
+
+    <!-- Hidden Audio player for local MP3 (no controls, looped, autoplay) -->
+    <audio id="bgAudio" autoplay loop>
+      <source src="heker.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+      const audio = document.getElementById('bgAudio');
+
+      // Attempt to play immediately, fallback to user interaction if autoplay blocked
+      audio.play().catch(() => {
+        const playOnInteraction = () => {
+          audio.play();
+          window.removeEventListener('click', playOnInteraction);
+          window.removeEventListener('keydown', playOnInteraction);
+        };
+        window.addEventListener('click', playOnInteraction);
+        window.addEventListener('keydown', playOnInteraction);
+      });
+
+      // Ensure it always loops and cannot be paused
+      audio.addEventListener('pause', () => {
+        audio.play();
+      });
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
